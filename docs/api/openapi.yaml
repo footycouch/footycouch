@@ -1,0 +1,1058 @@
+openapi: 3.1.0
+info:
+  title: FootyCouch API
+  version: 0.1.0-draft
+  summary: Draft MVP contract for owner review (issue #10). Not implemented.
+  description: |
+    One public API for every client (docs/architecture/api-requirements.md).
+    The acting user always comes from the bearer credential; `me` names the
+    acting user. Money is integer units of 0.1m. Times are RFC 3339 UTC.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development
+security:
+  - bearerAuth: []
+tags:
+  - name: accounts
+  - name: users
+  - name: squads
+  - name: transfers
+  - name: gameweeks
+  - name: football-data
+  - name: social
+paths:
+  /accounts:
+    post:
+      tags: [accounts]
+      operationId: createAccount
+      summary: Register an account (FR-ACC-1, FR-ACC-2)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+            example: { username: example_user, password: example-password-not-real }
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /sessions:
+    post:
+      tags: [accounts]
+      operationId: createSession
+      summary: Log in (FR-ACC-3, FR-ACC-5)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /sessions/current:
+    delete:
+      tags: [accounts]
+      operationId: deleteCurrentSession
+      summary: Log out (FR-ACC-4)
+      responses:
+        '204': { description: Session revoked }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /users/me:
+    get:
+      tags: [users]
+      operationId: getMe
+      summary: The acting user's profile
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    patch:
+      tags: [users]
+      operationId: updateMe
+      summary: Update bio or favourite club (FR-PRO-1, FR-PRO-3)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileUpdate' }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    delete:
+      tags: [users]
+      operationId: deleteMe
+      summary: Delete the acting user's account (NFR-36)
+      responses:
+        '204': { description: Account deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /users/me/avatar:
+    put:
+      tags: [users]
+      operationId: putAvatar
+      summary: Upload a profile picture (FR-PRO-2)
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, contentMediaType: image/png } }
+          image/jpeg: { schema: { type: string, contentMediaType: image/jpeg } }
+          image/webp: { schema: { type: string, contentMediaType: image/webp } }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+  /users/me/background:
+    put:
+      tags: [users]
+      operationId: putBackground
+      summary: Upload a background picture (FR-PRO-2)
+      requestBody:
+        required: true
+        content:
+          image/png: { schema: { type: string, contentMediaType: image/png } }
+          image/jpeg: { schema: { type: string, contentMediaType: image/jpeg } }
+          image/webp: { schema: { type: string, contentMediaType: image/webp } }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+  /users/{userId}:
+    get:
+      tags: [users]
+      operationId: getUser
+      summary: View a profile (FR-PRO-4)
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/by-username/{username}:
+    get:
+      tags: [users]
+      operationId: getUserByUsername
+      summary: Resolve a username to a profile (FR-PRO-4)
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Username' }
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/me/following/{userId}:
+    put:
+      tags: [social]
+      operationId: follow
+      summary: Follow a user; idempotent (FR-SOC-1)
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '204': { description: Following }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/RuleViolation' }
+    delete:
+      tags: [social]
+      operationId: unfollow
+      summary: Unfollow a user; idempotent (FR-SOC-1)
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '204': { description: Not following }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /users/{userId}/followers:
+    get:
+      tags: [social]
+      operationId: listFollowers
+      summary: A user's followers (FR-SOC-2)
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/UserPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/{userId}/following:
+    get:
+      tags: [social]
+      operationId: listFollowing
+      summary: Users a user follows (FR-SOC-2)
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/UserPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/me/squad:
+    get:
+      tags: [squads]
+      operationId: getMySquad
+      summary: The acting user's squad, line-up and balance
+      responses:
+        '200': { $ref: '#/components/responses/SquadResponse' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [squads]
+      operationId: createSquad
+      summary: Create the initial 15-player squad (FR-SQD-1 to FR-SQD-4)
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SquadCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/SquadResponse' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/RuleViolation' }
+  /users/me/squad/lineup:
+    put:
+      tags: [squads]
+      operationId: putLineup
+      summary: Set formation and starters (FR-SQD-5, FR-SQD-6)
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Lineup' }
+      responses:
+        '200': { $ref: '#/components/responses/SquadResponse' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/RuleViolation' }
+  /users/me/transfers:
+    post:
+      tags: [transfers]
+      operationId: makeTransfers
+      summary: Apply a batch of swaps atomically (FR-TRF-1 to FR-TRF-4)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TransferRequest' }
+            example:
+              swaps:
+                - { player_out_id: plr_0001, player_in_id: plr_0042 }
+      responses:
+        '200': { $ref: '#/components/responses/SquadResponse' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/RuleViolation' }
+  /users/{userId}/transfers:
+    get:
+      tags: [transfers]
+      operationId: listTransfers
+      summary: A user's transfer history (FR-TRF-5)
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Transfer batches, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/TransferBatch' } }
+                  next_cursor: { $ref: '#/components/schemas/NextCursor' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/{userId}/gameweeks:
+    get:
+      tags: [gameweeks]
+      operationId: listUserGameweeks
+      summary: A user's past gameweek entries and scores (FR-STD-2)
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/EntryPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /gameweeks:
+    get:
+      tags: [gameweeks]
+      operationId: listGameweeks
+      summary: Gameweeks with deadlines and status (FR-GW-1)
+      responses:
+        '200':
+          description: Gameweeks in order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Gameweek' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /gameweeks/current:
+    get:
+      tags: [gameweeks]
+      operationId: getCurrentGameweek
+      summary: The next or in-progress gameweek
+      responses:
+        '200':
+          description: Gameweek
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Gameweek' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /gameweeks/{gameweekId}/entries:
+    get:
+      tags: [gameweeks]
+      operationId: listGameweekEntries
+      summary: Every user's entry for a gameweek (FR-STD-2)
+      parameters:
+        - name: gameweekId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/EntryPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /standings:
+    get:
+      tags: [gameweeks]
+      operationId: listStandings
+      summary: Global standings by total points (FR-STD-1)
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Standings, best first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Standing' } }
+                  next_cursor: { $ref: '#/components/schemas/NextCursor' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /players:
+    get:
+      tags: [football-data]
+      operationId: listPlayers
+      summary: Browse players (FR-DATA-1)
+      parameters:
+        - name: position
+          in: query
+          schema: { $ref: '#/components/schemas/Position' }
+        - name: club_id
+          in: query
+          schema: { $ref: '#/components/schemas/Id' }
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Players
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Player' } }
+                  next_cursor: { $ref: '#/components/schemas/NextCursor' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /players/{playerId}:
+    get:
+      tags: [football-data]
+      operationId: getPlayer
+      summary: A player with season statistics (FR-DATA-2)
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Player
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Player' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /clubs:
+    get:
+      tags: [football-data]
+      operationId: listClubs
+      summary: Clubs (FR-DATA-3)
+      responses:
+        '200':
+          description: Clubs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Club' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /clubs/{clubId}:
+    get:
+      tags: [football-data]
+      operationId: getClub
+      summary: A club (FR-DATA-3)
+      parameters:
+        - name: clubId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Club
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Club' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /feed:
+    get:
+      tags: [social]
+      operationId: getFeed
+      summary: Own and followed users' posts, newest first (FR-SOC-7)
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/PostPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /posts:
+    post:
+      tags: [social]
+      operationId: createPost
+      summary: Create a post (FR-SOC-3)
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostCreate' }
+            example: { body: Example post text. }
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Post' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /posts/{postId}:
+    get:
+      tags: [social]
+      operationId: getPost
+      summary: A post (FR-SOC-8)
+      parameters: [{ $ref: '#/components/parameters/PostId' }]
+      responses:
+        '200':
+          description: Post
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Post' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [social]
+      operationId: editPost
+      summary: Edit own post (FR-SOC-4)
+      parameters: [{ $ref: '#/components/parameters/PostId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TextEdit' }
+      responses:
+        '200':
+          description: Edited post
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Post' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [social]
+      operationId: deletePost
+      summary: Delete own post (FR-SOC-4)
+      parameters: [{ $ref: '#/components/parameters/PostId' }]
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /users/{userId}/posts:
+    get:
+      tags: [social]
+      operationId: listUserPosts
+      summary: A user's posts, newest first (FR-SOC-8)
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/PostPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /posts/{postId}/replies:
+    get:
+      tags: [social]
+      operationId: listReplies
+      summary: Replies to a post, oldest first (FR-SOC-5)
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Replies
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Reply' } }
+                  next_cursor: { $ref: '#/components/schemas/NextCursor' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [social]
+      operationId: createReply
+      summary: Reply to a post (FR-SOC-5)
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TextEdit' }
+      responses:
+        '201':
+          description: Reply created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reply' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /replies/{replyId}:
+    patch:
+      tags: [social]
+      operationId: editReply
+      summary: Edit own reply (FR-SOC-5)
+      parameters: [{ $ref: '#/components/parameters/ReplyId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TextEdit' }
+      responses:
+        '200':
+          description: Edited reply
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reply' }
+        '400': { $ref: '#/components/responses/Invalid' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [social]
+      operationId: deleteReply
+      summary: Delete own reply (FR-SOC-5)
+      parameters: [{ $ref: '#/components/parameters/ReplyId' }]
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /posts/{postId}/likes:
+    get:
+      tags: [social]
+      operationId: listLikes
+      summary: Users who liked a post (FR-SOC-6)
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { $ref: '#/components/responses/UserPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /posts/{postId}/likes/me:
+    put:
+      tags: [social]
+      operationId: likePost
+      summary: Like a post; idempotent (FR-SOC-6)
+      parameters: [{ $ref: '#/components/parameters/PostId' }]
+      responses:
+        '204': { description: Liked }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [social]
+      operationId: unlikePost
+      summary: Remove own like; idempotent (FR-SOC-6)
+      parameters: [{ $ref: '#/components/parameters/PostId' }]
+      responses:
+        '204': { description: Not liked }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Opaque session token from POST /sessions (ADR 0001).
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    ReplyId:
+      name: replyId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    Cursor:
+      name: cursor
+      in: query
+      description: Opaque cursor from a previous page's next_cursor.
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Client-generated key; a retried request with the same key is applied once.
+      schema: { type: string, minLength: 8, maxLength: 128 }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: Squad version from a previous response; a stale version returns 409.
+      schema: { type: string }
+  responses:
+    Invalid:
+      description: Request failed validation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: validation_failed
+              message: One or more fields are invalid.
+              details: [{ field: username, code: too_short }]
+    Unauthenticated:
+      description: Missing, invalid or revoked credential
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Authenticated but not allowed (for example, editing another user's post)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Conflicts with current state (taken username, existing squad, stale version)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RuleViolation:
+      description: Breaks a game or social rule (budget, club limit, formation, self-follow)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: over_budget
+              message: The squad costs more than the budget.
+              details: []
+    RateLimited:
+      description: Too many requests
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooLarge:
+      description: Upload exceeds the size limit
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    SquadResponse:
+      description: Squad
+      headers:
+        ETag:
+          description: Squad version for If-Match.
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Squad' }
+    UserPage:
+      description: Page of users
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, next_cursor]
+            properties:
+              items: { type: array, items: { $ref: '#/components/schemas/UserSummary' } }
+              next_cursor: { $ref: '#/components/schemas/NextCursor' }
+    PostPage:
+      description: Page of posts
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, next_cursor]
+            properties:
+              items: { type: array, items: { $ref: '#/components/schemas/Post' } }
+              next_cursor: { $ref: '#/components/schemas/NextCursor' }
+    EntryPage:
+      description: Page of gameweek entries
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [items, next_cursor]
+            properties:
+              items: { type: array, items: { $ref: '#/components/schemas/GameweekEntry' } }
+              next_cursor: { $ref: '#/components/schemas/NextCursor' }
+  schemas:
+    Id:
+      type: string
+      description: Opaque identifier.
+      minLength: 1
+      maxLength: 64
+    NextCursor:
+      type: [string, 'null']
+      description: Null on the last page.
+    Username:
+      type: string
+      pattern: '^[A-Za-z0-9_]{3,30}$'
+    Money:
+      type: integer
+      description: Units of 0.1m.
+      minimum: 0
+    Position:
+      type: string
+      enum: [GK, DEF, MID, FWD]
+    Formation:
+      type: string
+      enum: ['4-4-2', '4-3-3', '4-5-1', '3-5-2', '3-4-3', '5-4-1']
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  code: { type: string }
+    Credentials:
+      type: object
+      required: [username, password]
+      additionalProperties: false
+      properties:
+        username: { $ref: '#/components/schemas/Username' }
+        password: { type: string, minLength: 12, maxLength: 256, writeOnly: true }
+    Session:
+      type: object
+      required: [token, expires_at, user]
+      properties:
+        token: { type: string, description: Bearer token. Shown only once. }
+        expires_at: { type: string, format: date-time }
+        user: { $ref: '#/components/schemas/User' }
+    UserSummary:
+      type: object
+      required: [id, username, kind]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        username: { $ref: '#/components/schemas/Username' }
+        kind: { type: string, enum: [human, ai], description: ai accounts are post-MVP (FR-API-2). }
+        avatar_url: { type: [string, 'null'], format: uri }
+    User:
+      allOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: object
+          required: [bio, total_points, rank, followers_count, following_count]
+          properties:
+            bio: { type: [string, 'null'], maxLength: 280 }
+            background_url: { type: [string, 'null'], format: uri }
+            favourite_club_id: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
+            total_points: { type: integer }
+            rank: { type: [integer, 'null'] }
+            followers_count: { type: integer, minimum: 0 }
+            following_count: { type: integer, minimum: 0 }
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        bio: { type: [string, 'null'], maxLength: 280 }
+        favourite_club_id: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
+    Club:
+      type: object
+      required: [id, name, short_name]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        short_name: { type: string }
+    Player:
+      type: object
+      required: [id, display_name, position, club_id, price, availability]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        display_name: { type: string }
+        position: { $ref: '#/components/schemas/Position' }
+        club_id: { $ref: '#/components/schemas/Id' }
+        price: { $ref: '#/components/schemas/Money' }
+        availability: { type: string, enum: [available, doubtful, unavailable] }
+        season_stats:
+          type: object
+          description: Fields depend on licensed data (#5).
+          additionalProperties: { type: integer }
+    SquadCreate:
+      type: object
+      required: [player_ids, formation, starter_ids]
+      additionalProperties: false
+      properties:
+        player_ids:
+          type: array
+          minItems: 15
+          maxItems: 15
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+        formation: { $ref: '#/components/schemas/Formation' }
+        starter_ids:
+          type: array
+          minItems: 11
+          maxItems: 11
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+    Lineup:
+      type: object
+      required: [formation, starter_ids]
+      additionalProperties: false
+      properties:
+        formation: { $ref: '#/components/schemas/Formation' }
+        starter_ids:
+          type: array
+          minItems: 11
+          maxItems: 11
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+    Squad:
+      type: object
+      required: [players, formation, budget, balance, version]
+      properties:
+        players:
+          type: array
+          items:
+            type: object
+            required: [player_id, purchase_price, is_starter]
+            properties:
+              player_id: { $ref: '#/components/schemas/Id' }
+              purchase_price: { $ref: '#/components/schemas/Money' }
+              is_starter: { type: boolean }
+              bench_order: { type: [integer, 'null'] }
+        formation: { $ref: '#/components/schemas/Formation' }
+        budget: { $ref: '#/components/schemas/Money' }
+        balance: { $ref: '#/components/schemas/Money' }
+        version: { type: string }
+    TransferRequest:
+      type: object
+      required: [swaps]
+      additionalProperties: false
+      properties:
+        swaps:
+          type: array
+          minItems: 1
+          maxItems: 15
+          items:
+            type: object
+            required: [player_out_id, player_in_id]
+            additionalProperties: false
+            properties:
+              player_out_id: { $ref: '#/components/schemas/Id' }
+              player_in_id: { $ref: '#/components/schemas/Id' }
+    TransferBatch:
+      type: object
+      required: [id, created_at, transfers]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        created_at: { type: string, format: date-time }
+        transfers:
+          type: array
+          items:
+            type: object
+            required: [player_out_id, player_in_id, price_out, price_in]
+            properties:
+              player_out_id: { $ref: '#/components/schemas/Id' }
+              player_in_id: { $ref: '#/components/schemas/Id' }
+              price_out: { $ref: '#/components/schemas/Money' }
+              price_in: { $ref: '#/components/schemas/Money' }
+    Gameweek:
+      type: object
+      required: [id, season, number, deadline_at, status]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        season: { type: string, examples: ['2026-27'] }
+        number: { type: integer, minimum: 1 }
+        deadline_at: { type: string, format: date-time }
+        status: { type: string, enum: [upcoming, open, provisional, final] }
+    GameweekEntry:
+      type: object
+      required: [user_id, gameweek_id, formation, players, score]
+      properties:
+        user_id: { $ref: '#/components/schemas/Id' }
+        gameweek_id: { $ref: '#/components/schemas/Id' }
+        formation: { $ref: '#/components/schemas/Formation' }
+        players:
+          type: array
+          items:
+            type: object
+            required: [player_id, is_starter]
+            properties:
+              player_id: { $ref: '#/components/schemas/Id' }
+              is_starter: { type: boolean }
+              points: { type: [integer, 'null'] }
+        score:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [points, status, version]
+              properties:
+                points: { type: integer }
+                status: { type: string, enum: [provisional, final] }
+                version: { type: integer, minimum: 1 }
+    Standing:
+      type: object
+      required: [rank, user, total_points]
+      properties:
+        rank: { type: integer, minimum: 1 }
+        user: { $ref: '#/components/schemas/UserSummary' }
+        total_points: { type: integer }
+    PostCreate:
+      type: object
+      required: [body]
+      additionalProperties: false
+      properties:
+        body: { type: string, minLength: 1, maxLength: 1000 }
+        image_upload_id:
+          description: Post images are uploaded first; the upload flow is an open decision.
+          oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }]
+    TextEdit:
+      type: object
+      required: [body]
+      additionalProperties: false
+      properties:
+        body: { type: string, minLength: 1, maxLength: 1000 }
+    Post:
+      type: object
+      required: [id, author, body, created_at, edited_at, like_count, reply_count, liked_by_me]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        author: { $ref: '#/components/schemas/UserSummary' }
+        body: { type: string }
+        image_url: { type: [string, 'null'], format: uri }
+        created_at: { type: string, format: date-time }
+        edited_at: { type: [string, 'null'], format: date-time }
+        like_count: { type: integer, minimum: 0 }
+        reply_count: { type: integer, minimum: 0 }
+        liked_by_me: { type: boolean }
+    Reply:
+      type: object
+      required: [id, post_id, author, body, created_at, edited_at]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        post_id: { $ref: '#/components/schemas/Id' }
+        author: { $ref: '#/components/schemas/UserSummary' }
+        body: { type: string }
+        created_at: { type: string, format: date-time }
+        edited_at: { type: [string, 'null'], format: date-time }
