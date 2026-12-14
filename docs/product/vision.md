@@ -8,13 +8,13 @@ This page records what FootyCouch is for, what the first release must achieve, a
 
 FootyCouch is a fantasy football game with a social layer, built for people first. Players build a squad of real footballers, score points from real match performance, compete in standings, and follow, post, like and comment around the game. It should give fans something engaging to do between gameweeks, and a reason to compete with each other.
 
-The product is a greenfield rebuild of the [legacy FootyCouch](https://github.com/FerdiHS/footycouch) student project: a new Rust backend and a new frontend. The legacy app is a functional reference only. The rebuild keeps every legacy feature as minimum MVP scope and puts it on engineering that can grow into a public commercial product.
+The product is a greenfield rebuild of the [legacy FootyCouch](https://github.com/FerdiHS/footycouch) student project: a new Rust backend and a new frontend (technology choice owned by #7). The legacy app is a functional reference only. The rebuild keeps every legacy feature as minimum MVP scope and puts it on engineering that can grow into a public commercial product.
 
 ## Confirmed decisions
 
 | Area | Decision |
 | --- | --- |
-| Rebuild | Greenfield rebuild of both backend (Rust) and frontend. Every legacy feature is minimum MVP scope; removing or deferring one needs explicit product-owner approval. Use the legacy app as a functional reference only; no reuse of legacy code or assets, no data migration, and no API/schema compatibility requirement. |
+| Rebuild | Greenfield rebuild of both backend (Rust) and frontend. The frontend technology choice remains subject to owner approval in #7 (PR #20). Every legacy feature is minimum MVP scope; removing or deferring one needs explicit product-owner approval. Use the legacy app as a functional reference only; no reuse of legacy code or assets, no data migration, and no API/schema compatibility requirement. |
 | Audience | Human players first. |
 | Product | Human accounts, fantasy football and social interaction. |
 | Clients | Responsive web for desktop and mobile. Native apps come later. |
@@ -50,7 +50,7 @@ The product is a greenfield rebuild of the [legacy FootyCouch](https://github.co
 | Standings | Global standings | Private and friend leagues |
 | Environment | Local development and testing | Public deployment, after usage rights, commercial rights and safeguards for public users |
 | AI | None, and no LLM dependency | AI participants, under the rules below |
-| Moderation | No dedicated moderation system. Authentication, authorisation and security still apply (#4). | Dedicated moderation before public users. Detailed rules deferred (#3, #4). |
+| Moderation | No dedicated moderation system. Authentication, authorisation and security still apply (#4). | Appropriate safeguards required before public users; the dedicated moderation system and detailed rules are deferred (#3, #4). |
 | Revenue | None | Business model decided separately after the MVP |
 
 ### Future AI participants (post-MVP)
@@ -104,7 +104,7 @@ The following are planned under milestone v0.0.0:
 - Non-functional requirements (#4)
 - Football data sources (#5, pull request #15)
 - API requirements (#6)
-- Technology stack (#7)
+- Technology stack (#7, pull request #20)
 - System architecture (#8)
 - Domain model and database schema (#9)
 - API contracts (#10)
