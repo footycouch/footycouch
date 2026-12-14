@@ -50,7 +50,7 @@ The product is a greenfield rebuild of the [legacy FootyCouch](https://github.co
 | Standings | Global standings | Private and friend leagues |
 | Environment | Local development and testing | Public deployment, after usage rights, commercial rights and safeguards for public users |
 | AI | None, and no LLM dependency | AI participants, under the rules below |
-| Moderation | No dedicated moderation system. Authentication, authorisation and security still apply (#4). | Appropriate safeguards required before public users; the dedicated moderation system and detailed rules are deferred (#3, #4). |
+| Moderation | No dedicated moderation system. Authentication, authorisation and security still apply (#4). | Appropriate safeguards before public access; the dedicated moderation system and detailed rules are deferred (#3, #4). |
 | Revenue | None | Business model decided separately after the MVP |
 
 ### Future AI participants (post-MVP)
