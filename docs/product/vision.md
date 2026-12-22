@@ -1,8 +1,8 @@
 # Product Vision
 
-Status: **draft** (issue #1, milestone v0.0.0 - Documentation). Approving review: not yet recorded.
+Status: **approved** (issue #1, milestone v0.0.0 - Documentation). Approving review: FerdiHS, [review 6444156896](https://github.com/footycouch/footycouch/pull/14#pullrequestreview-6444156896), Dec 21, 2026, on `2e09c38`.
 
-This page records what FootyCouch is for, what the first release must achieve, and what it deliberately leaves out. It is the input to every other v0.0.0 document. Items marked **Confirmed** are agreed decisions. Where a decision below revises earlier direction in #1, the decision here supersedes it. Items marked **Proposed** need approval before they bind later work. Items marked **Deferred** are not decided now.
+This page records what FootyCouch is for, what the first release must achieve, and what it deliberately leaves out. It is the input to every other v0.0.0 document. Items marked **Confirmed** are agreed decisions. Where a decision below revises earlier direction in #1, the decision here supersedes it. Items marked **Approved** are accepted. Items marked **Deferred** are not decided now.
 
 ## Vision
 
@@ -31,13 +31,13 @@ The product is a greenfield rebuild of the [legacy FootyCouch](https://github.co
 
 ## Objectives
 
-**Proposed**, except items marked **Deferred**. Each proposed objective is testable by the documents and milestones named next to it. A proposed or deferred item does not override a confirmed decision above.
+**Approved**, except items marked **Deferred**. Each approved objective is testable by the documents and milestones named next to it. An approved or deferred item does not override a confirmed decision above.
 
-1. **Full legacy parity.** The MVP does everything the legacy app did. Removing or deferring a legacy feature needs explicit product-owner approval. The legacy audit (#2) and the traceability matrix (#3) show it.
-2. **One set of rules for client-facing actions.** Every player-facing action, and every equivalent external-client action, goes through the same API, rules and permissions, including a future AI participant. Future AI participants get no privileged shortcuts. Internal scheduled processing, maintenance and authorised administrative work are not required to use those player-facing endpoints. The API requirements (#6) define the client-facing rules.
-3. **Correct and explainable scoring.** Points, transfers and standings follow written rules that players can check. The functional requirements (#3) and the domain model (#9) define them.
+1. **Full legacy parity.** **Approved.** The MVP does everything the legacy app did. Removing or deferring a legacy feature needs explicit product-owner approval. The legacy audit (#2) and the traceability matrix (#3) show it.
+2. **One set of rules for client-facing actions.** **Approved.** Every player-facing action, and every equivalent external-client action, goes through the same API, rules and permissions, including a future AI participant. Future AI participants get no privileged shortcuts. Internal scheduled processing, maintenance and authorised administrative work are not required to use those player-facing endpoints. The API requirements (#6) define the client-facing rules.
+3. **Correct and explainable scoring.** **Approved.** Points, transfers and standings follow written rules that players can check. The functional requirements (#3) and the domain model (#9) define them.
 4. **Development environment.** **Deferred.** Local development remains supported, and Codex-assisted development, including Codex cloud execution and usage, is allowed. Local-only execution, no paid cloud services, and zero AI spend are not mandatory. The hosting and execution strategy is deferred (#4, #7). The MVP product itself still has no LLM dependency or AI participants.
-5. **Built to be maintained.** Tests, CI, reviewed changes and recorded decisions come before features. The testing strategy (#11) and engineering standards (#12) define them, and v0.1.0 - Repository Maintainability implements them.
+5. **Built to be maintained.** **Approved.** Tests, CI, reviewed changes and recorded decisions come before features. The testing strategy (#11) and engineering standards (#12) define them, and v0.1.0 - Repository Maintainability implements them.
 6. **Public-launch readiness.** **Deferred.** Public or commercial launch preparation is not an MVP objective unless a public release is explicitly decided later. Development uses synthetic or appropriately licensed data. Applicable rights are resolved before restricted data use. Baseline authentication, authorisation, security and privacy obligations still apply (#4). If a public launch is pursued, the necessary rights and safeguards are resolved before release (#3, #4, #5, #15).
 
 ## MVP and post-MVP
@@ -78,7 +78,7 @@ The MVP's only obligation is to avoid designs that would later force privileged 
 - A dedicated moderation system in the MVP.
 - Quantitative research features. That work is separate.
 
-**Proposed:**
+**Approved:**
 
 - New product features beyond legacy parity in the MVP, unless the owner approves them.
 
