@@ -1,14 +1,15 @@
 # Non-Functional Requirements
 
-Status: **draft for owner review** (issue #4, milestone v0.0.0 - Documentation). Inputs: [vision](../product/vision.md) (#1), [legacy audit](../research/legacy-audit.md) (#2), [functional requirements](../product/functional-requirements.md) (#3). Documentation only; v0.1.0 - Repository Maintainability implements the engineering processes.
+Status: **draft for owner review** (issue #4, milestone v0.0.0 - Documentation). Inputs: approved [vision](../product/vision.md) (#1, PR #14), draft [legacy audit](../research/legacy-audit.md) (#2), and draft [functional requirements](../product/functional-requirements.md) (#3). Documentation only; v0.1.0 - Repository Maintainability implements the engineering processes.
 
 Every numeric target below is a **proposal for approval**, with its rationale. "NFR-n" IDs let later documents and tests refer to them.
 
-## Operating constraints (confirmed in #1)
+## Operating constraints (from the approved vision)
 
-- Local development and testing on owner hardware only, until MVP completion.
-- No public deployment, no paid cloud service, and no LLM dependency in the MVP. Zero additional AI spend is preferred.
-- Nothing here selects a hosting provider. Future deployability is preserved (NFR-30 to NFR-32).
+- Local development is supported. Codex-assisted development, including Codex cloud execution and usage, is allowed.
+- There is no ban on paid cloud services, and zero AI spend is not mandatory. The MVP product itself still has no LLM dependency or AI participants.
+- No public MVP deployment. Hosting and execution strategy are deferred.
+- Nothing here selects a hosting provider or a storage product. Future deployability is preserved (NFR-30 to NFR-32). Storage must work for local development; the actual storage choice is deferred (#7).
 
 ## Hardware assumption
 
@@ -41,15 +42,15 @@ Targets assume one developer machine: 4 CPU cores, 16 GB RAM, SSD, running the b
 
 | ID | Requirement |
 | --- | --- |
-| NFR-20 | Authentication on every non-public endpoint; the acting user comes only from the credential (legacy S1, S2). |
-| NFR-21 | Authorisation checked on the server for every write: users change only their own data. |
-| NFR-22 | Passwords hashed with a memory-hard algorithm (Argon2id proposed). No response contains a credential or hash (legacy S3). |
+| NFR-20 | Authentication on every endpoint that is not explicitly unauthenticated (for example registration and login); the acting user comes only from the credential (legacy S1, S2). Session or token handling is server-side and revocable. "Unauthenticated" here does not imply public deployment. |
+| NFR-21 | Authorisation checked on the server for every write: users change only their own data. Game rules are owned by the server. |
+| NFR-22 | Passwords hashed with a memory-hard algorithm (Argon2id proposed). No response or log contains a password, hash or token (legacy S3). |
 | NFR-23 | All input validated on the server: types, lengths, enums and ranges. Parameterised queries only; no SQL built from input (legacy S4). |
 | NFR-24 | Request size limits: 1 MB for JSON bodies, 5 MB for images (proposed), replacing the legacy 200 MB (S6). Uploaded images are type-checked from content and re-encoded or stripped of metadata. |
-| NFR-25 | Rate limits on login, registration, posting and uploads. Limits are configuration, set during #10. |
-| NFR-26 | Secrets live only in local environment files excluded from Git, or a secret store. Examples use placeholders. |
+| NFR-25 | Rate limits on login, registration, posting and uploads are deferred to post-MVP and revisited before public access. They are not an MVP requirement. |
+| NFR-26 | Secrets stay out of version control. They live only in local environment files excluded from Git, or a secret store. Examples use placeholders. |
 | NFR-27 | Dependency scanning and vulnerability alerts on every PR (detail in #12). |
-| NFR-28 | Security-relevant events (login, failed login, credential change, moderation action) are logged without credentials. |
+| NFR-28 | Security-relevant events (login, failed login, credential change) are logged without credentials. Dedicated moderation actions are post-MVP. |
 
 ## Privacy and abuse
 
@@ -58,7 +59,7 @@ Targets assume one developer machine: 4 CPU cores, 16 GB RAM, SSD, running the b
 | NFR-35 | Collect only what features need: username, password hash, optional bio, pictures and favourite club. No email or real name in the MVP unless the owner approves account recovery (OPEN). |
 | NFR-36 | A user can delete their account. Their posts, replies, likes and follows are deleted; their past standing entries are anonymised. |
 | NFR-37 | No real FPL manager data or other personal data from providers is stored (#5). Test data is synthetic. |
-| NFR-38 | Before any public release: reporting and moderation (OPEN-9 in #3), a privacy notice, and a retention policy. |
+| NFR-38 | Dedicated reporting and moderation are post-MVP (OPEN-9 in #3). If public access is later pursued, appropriate safeguards, a privacy notice and a retention policy are resolved before public access. Baseline authentication, authorisation, security and privacy still apply in the MVP. |
 
 ## Quality and engineering
 
@@ -79,7 +80,11 @@ Targets assume one developer machine: 4 CPU cores, 16 GB RAM, SSD, running the b
 | --- | --- |
 | NFR-30 | Configuration comes from environment variables, so the same build runs locally and hosted. |
 | NFR-31 | Stateless backend processes; state lives in the database and file storage. |
-| NFR-32 | File storage behind an interface, local disk in the MVP, replaceable by object storage later. |
+| NFR-32 | File storage behind an interface that works for local development. The actual storage choice is deferred (#7); it is not required to be local disk, and Cloudinary is not a rebuild requirement. |
+
+## Baseline MVP security
+
+The MVP includes authentication and authorisation, secure password hashing, secure session or token handling, no credentials in inappropriate responses or logs, no secrets in version control, parameterised SQL, input and upload limits, and server-owned rules. These are implemented with the relevant features. Rate limiting, advanced abuse detection, dedicated moderation, public-facing hardening and independent penetration tests are deferred until public access is contemplated.
 
 ## Open decisions
 
@@ -87,3 +92,4 @@ Targets assume one developer machine: 4 CPU cores, 16 GB RAM, SSD, running the b
 - All proposed numeric targets in NFR-1 to NFR-6 and NFR-13 to NFR-15.
 - Account recovery, which would need an email address (NFR-35).
 - Accessibility level (WCAG 2.2 AA proposed).
+- Hosting, execution and storage product choices (#4, #7).
