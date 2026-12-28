@@ -68,7 +68,7 @@ Coverage percentage alone is not a gate, because it rewards tests that execute c
 5. E2E critical set.
 6. Dependency vulnerability scan (#12).
 
-All must pass, and the PR needs one approving review (#12). A failing check is fixed or the PR is not merged; required checks are never skipped to merge.
+All must pass, and the PR needs one independent human approving review (#12). A failing check is fixed or the PR is not merged; required checks are never skipped to merge.
 
 ## Failure handling and flaky tests
 
