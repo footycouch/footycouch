@@ -1,6 +1,6 @@
 # Engineering Standards
 
-Status: **draft for owner review** (issue #12, milestone v0.0.0 - Documentation). Inputs: [non-functional requirements](../architecture/non-functional-requirements.md) (#4), [technology stack](../architecture/technology-stack.md) (#7), [architecture](../architecture/system-architecture.md) (#8), [testing strategy](testing-strategy.md) (#11). Several practices follow [orang-gaboets/octostate](https://github.com/orang-gaboets/octostate), noted where they do. v0.1.0 - Repository Maintainability implements the approved tooling and policies.
+Status: **draft for owner review** (issue #12, milestone v0.0.0 - Documentation). Inputs: approved vision (#1, PR #14) and draft documents #4, #7, #8 and #11. Several practices follow [orang-gaboets/octostate](https://github.com/orang-gaboets/octostate), noted where they do. v0.1.0 - Repository Maintainability implements the approved tooling and policies.
 
 ## Code standards
 
@@ -27,7 +27,8 @@ Status: **draft for owner review** (issue #12, milestone v0.0.0 - Documentation)
 
 ## Review and merge
 
-- One approving review from a code owner is required; the author can't approve their own PR.
+- One author and one independent human reviewer per documentation PR. Hansen and Ferdinand review each other's work. The author can't approve their own PR.
+- Agreed decisions are recorded in the document; formal approval is the pull-request review. Disagreements are resolved before merge. Ferdinand retains product-owner responsibility for fundamental product direction; that responsibility still requires the independent review.
 - All required checks pass (#11). Unresolved review threads block merge.
 - Squash merge only, so `main` has one Conventional Commit per PR. Branches are deleted after merge.
 - Significant decisions (stack, architecture, data, security, licensing, money) need the owner's explicit approval in the PR or issue, recorded as an ADR when lasting.
@@ -72,8 +73,8 @@ Required checks on every PR are listed in [testing strategy](testing-strategy.md
 ## Repository governance
 
 Sized for a two-person team:
-- **Branch protection on `main`** (ruleset): PRs required, one approving review, code-owner review, required checks, linear history, no force pushes or deletion.
-- **CODEOWNERS:** the owner and the second maintainer own everything; `docs/adr/` and release configuration need the owner.
+- **Branch protection on `main`** (ruleset): PRs required, one independent human approving review, required checks, linear history, no force pushes or deletion.
+- **CODEOWNERS:** Hansen and Ferdinand own everything; `docs/adr/` and release configuration need the product owner. Documentation PRs still need the other person as independent reviewer.
 - **Issue templates:** bug, feature, task and research, each prompting for labels, milestone and acceptance criteria. **PR template** with the checklist from "Branches, commits and pull requests".
 - **Labels:** the existing `area:`, `type:` and `priority:` sets; no new labels without the owner.
 
@@ -97,6 +98,6 @@ Sized for a two-person team:
 
 1. Creating the release GitHub App and its permissions.
 2. One repository version (proposed) versus per-package versions.
-3. Required review count (one proposed) and code owners.
+3. Code owners. The approved vision already requires one author and one independent human reviewer per documentation PR, with Hansen and Ferdinand reviewing each other.
 4. The vulnerability-exception process and licence allow-list.
 5. Squash-only merging.
