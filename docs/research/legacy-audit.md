@@ -1,11 +1,11 @@
 # Legacy Audit
 
-Status: **draft for owner review** (issue #2, milestone v0.0.0 - Documentation). Builds on the product vision (#1), which is not yet approved.
+Status: **draft for owner review** (issue #2, milestone v0.0.0 - Documentation). Builds on the approved product vision (#1, PR #14). This audit itself remains a draft until its own pull-request review records approval.
 
 Audited source: [`FerdiHS/footycouch` at `7b2f207`](https://github.com/FerdiHS/footycouch/tree/7b2f2078547f7072e09ef9d301f136ff909c266d) (last commit 2023-08-28). Every `path:line` below refers to that commit. This audit describes the legacy app so the rebuild can be specified. It copies no legacy code or assets.
 
 Companion documents:
-- [Legacy feature inventory](../product/legacy-feature-inventory.md): every feature with its proposed disposition.
+- [Legacy feature inventory](../product/legacy-feature-inventory.md): every feature with its disposition, including owner-approved exceptions E1–E5.
 - [Rebuild strategy](../architecture/rebuild-strategy.md): how the rebuild uses these findings.
 
 ## Summary
@@ -54,7 +54,7 @@ All 43 routes are in `backend/command/router.js:49-91`. None requires authentica
 | Squads | `POST /teams/add/:username`, `/teams/add/id/:id`, `/teams/set/:username`, `/teams/set/id/:id`, `GET /teams/gameweek/:gameweek`, `GET /teams/users/:id` | `add` stores the client's `balance` |
 | Transfers | `POST /users/id/:id/transfer` | Stores the client's `balance` and `points` |
 | Football data | `GET /players`, `/players/id/:id`, `/players/{goalkeeper,defender,midfielder,foward}`, `GET /teams`, `/teams/id/:id`, `/teams/:shortName` | Proxies FPL with no cache. `/teams` means Premier League clubs here, but user squads under `/teams/add`. |
-| Posts | `POST`/`GET /users/id/:id/post`, `PUT /post/:id`, `GET /post/:id`, `GET /post/following/:id` | Edit has no UI |
+| Posts | `POST`/`GET /users/id/:id/post`, `PUT /post/:id`, `GET /post/:id`, `GET /post/following/:id` | Edit has no UI. There is no post-delete endpoint. |
 | Replies | `POST /reply/:replying_to`, `GET /reply/:replying_to`, `PUT /reply/:id`, `DELETE /reply/:id` | Edit and delete have no UI |
 | Likes | `POST`/`DELETE /users/:id/like/:liked`, `GET /like/:liked` | Replies can't be liked: `type` is hard-coded to post (`controller.js:843, 871, 886`) |
 
@@ -91,7 +91,7 @@ Player and club IDs are FPL IDs, stored with no foreign key or local copy.
 
 - **FPL `bootstrap-static`**: called on every football-data request and by the scoring job, with no cache, timeout, retry or error handler. A failed fetch leaves the HTTP request hanging (`controller.js:358-446`). Licensing is covered in [football data sources](football-data-sources.md).
 - **Premier League images**: hot-linked club badges and shirts (`components/Profile.js`, `components/TeamManagement.js`). These are trade marks and are not reusable.
-- **Cloudinary**: user images. The rebuild runs locally only before the MVP is complete (#1), so it needs local storage instead.
+- **Cloudinary**: user images. This is a legacy dependency. The rebuild's storage must work for local development; the actual storage choice is deferred (#4, #7). Cloudinary is not a reason to require local-only storage.
 
 ## Technical debt and defects
 
@@ -104,7 +104,7 @@ Player and club IDs are FPL IDs, stored with no foreign key or local copy.
 | D5 | Saving transfers resets the chosen formation to `4-4-2` | `Transfer.js:90` |
 | D6 | `5-3-3` is offered, but it fields 12 players | `TeamManagement.js:48` |
 | D7 | The duplicate-like check passes its arguments in the wrong order, so it never finds the existing like | `controller.js:843`, `service.js:561` |
-| D8 | Replies to replies and likes on replies are in the API comments, but the code hard-codes the post type | `controller.js:799, 843, 871, 886` |
+| D8 | Replies to replies and likes on replies are in the API comments, but they never worked end-to-end. `addReply` accepts the caller's `type` (`controller.js:781-784`); `getReplies` hard-codes the post type (`controller.js:797-799`); likes are post-only (`controller.js:843, 871, 886`). Creation can accept a nested-reply type, but retrieval and the UI do not support it. | `controller.js:781-784, 797-799, 843, 871, 886` |
 | D9 | A transfer runs two unsequenced queries, outside a transaction, and can attempt two responses | `controller.js:649-667` |
 | D10 | Some error paths never respond (`controller.js:92-93`) or call `res.status()` with no code (`controller.js:107`). "Not found" is returned as 403. | `controller.js` |
 | D11 | The feed has no ordering or pagination | `service.js:441-455` |
