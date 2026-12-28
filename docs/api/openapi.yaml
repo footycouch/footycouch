@@ -4,9 +4,13 @@ info:
   version: 0.1.0-draft
   summary: Draft MVP contract for owner review (issue #10). Not implemented.
   description: |
-    One public API for every client (docs/architecture/api-requirements.md).
+    One shared versioned player-facing API for every client
+    (docs/architecture/api-requirements.md). Internal scheduled processing,
+    maintenance and authorised administrative work need not use these
+    endpoints. "Public" does not imply public deployment in the MVP.
     The acting user always comes from the bearer credential; `me` names the
     acting user. Money is integer units of 0.1m. Times are RFC 3339 UTC.
+    Rate limiting and 429 responses are deferred until before public access.
 servers:
   - url: http://localhost:8080/api/v1
     description: Local development
@@ -41,12 +45,11 @@ paths:
               schema: { $ref: '#/components/schemas/User' }
         '400': { $ref: '#/components/responses/Invalid' }
         '409': { $ref: '#/components/responses/Conflict' }
-        '429': { $ref: '#/components/responses/RateLimited' }
   /sessions:
     post:
       tags: [accounts]
       operationId: createSession
-      summary: Log in (FR-ACC-3, FR-ACC-5)
+      summary: Log in (FR-ACC-3, FR-ACC-6)
       security: []
       requestBody:
         required: true
@@ -60,7 +63,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Session' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
-        '429': { $ref: '#/components/responses/RateLimited' }
   /sessions/current:
     delete:
       tags: [accounts]
@@ -495,7 +497,6 @@ paths:
               schema: { $ref: '#/components/schemas/Post' }
         '400': { $ref: '#/components/responses/Invalid' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
-        '429': { $ref: '#/components/responses/RateLimited' }
   /posts/{postId}:
     get:
       tags: [social]
@@ -533,7 +534,7 @@ paths:
     delete:
       tags: [social]
       operationId: deletePost
-      summary: Delete own post (FR-SOC-4)
+      summary: Delete own post (FR-SOC-4, approved E2 new scope)
       parameters: [{ $ref: '#/components/parameters/PostId' }]
       responses:
         '204': { description: Deleted }
@@ -744,7 +745,7 @@ components:
               message: The squad costs more than the budget.
               details: []
     RateLimited:
-      description: Too many requests
+      description: Deferred until before public access. Not an MVP response.
       headers:
         Retry-After:
           schema: { type: integer }
@@ -816,7 +817,7 @@ components:
       enum: [GK, DEF, MID, FWD]
     Formation:
       type: string
-      enum: ['4-4-2', '4-3-3', '4-5-1', '3-5-2', '3-4-3', '5-4-1']
+      enum: ['3-4-3', '3-5-2', '4-3-3', '4-4-2', '4-5-1', '5-2-3', '5-3-2', '5-4-1']
     Error:
       type: object
       required: [error]
