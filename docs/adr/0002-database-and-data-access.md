@@ -5,7 +5,7 @@
 
 ## Context
 
-Squads, transfers and scoring need transactions and integrity constraints (NFR-10, NFR-11). The legacy schema couldn't even be reconstructed from the repository (D14). The MVP runs locally without paid services.
+Squads, transfers and scoring need transactions and integrity constraints (NFR-10, NFR-11). The legacy schema couldn't even be reconstructed from the repository (D14). Local development is supported; hosting is deferred.
 
 ## Decision
 

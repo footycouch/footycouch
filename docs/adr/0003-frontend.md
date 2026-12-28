@@ -5,7 +5,7 @@
 
 ## Context
 
-The MVP is responsive web for desktop and mobile (#1). Every client must use the same public API (#6). Contributors, including AI-assisted ones, need a well-known, strongly typed stack.
+The MVP is responsive web for desktop and mobile (#1). Every client must use the same shared versioned player-facing API (#6). Contributors, including AI-assisted ones, need a well-known, strongly typed stack. The frontend technology choice is owned by #7.
 
 ## Decision
 
@@ -13,7 +13,7 @@ Build the frontend as a React and TypeScript single-page app with Vite. Describe
 
 ## Consequences
 
-- The web app has no server of its own, so it can't bypass the public API.
+- The web app has no server of its own, so it uses the same player-facing API as every other client.
 - The OpenAPI document is reviewed like code; the backend is tested against it (#11).
 - No server-side rendering; acceptable because the app is used logged in.
 
