@@ -1,6 +1,6 @@
 # Domain Model
 
-Status: **draft for owner review** (issue #9, milestone v0.0.0 - Documentation). Inputs: [functional requirements](../product/functional-requirements.md) (#3), [API requirements](api-requirements.md) (#6), [technology stack](technology-stack.md) (#7), [system architecture](system-architecture.md) (#8). The table-level design is in [database schema](database-schema.md).
+Status: **draft for owner review** (issue #9, milestone v0.0.0 - Documentation). Inputs: approved vision (#1, PR #14), draft [functional requirements](../product/functional-requirements.md) (#3), [API requirements](api-requirements.md) (#6), [technology stack](technology-stack.md) (#7), and [system architecture](system-architecture.md) (#8). The table-level design is in [database schema](database-schema.md).
 
 ## Legacy model and its weaknesses
 
@@ -70,17 +70,17 @@ Derived values, never stored as client input:
 
 - **Follow:** follower and followed accounts; unique pair; no self-follow.
 - **Post:** author, text, optional image, created and edited times.
-- **Reply:** a reply to a post (replies to replies are post-MVP, OPEN-8).
+- **Reply:** a reply to a post. Nested replies are a settled post-MVP deferral (OPEN-8, E4).
 - **Post like:** unique per account and post.
 
 ## Invariants
 
 1. A squad has exactly 15 players with 2 GK, 5 DEF, 5 MID, 3 FWD, at most 3 per club, no duplicates.
 2. A squad's price never exceeds the budget.
-3. The starting 11 has one goalkeeper and matches an allowed formation.
+3. The starting 11 has one goalkeeper and matches an allowed formation from the server-owned set: `3-4-3`, `3-5-2`, `4-3-3`, `4-4-2`, `4-5-1`, `5-2-3`, `5-3-2`, `5-4-1`.
 4. A gameweek entry is created once per account and gameweek, at the deadline, and never changes.
 5. Each entry has at most one current score version; older versions are kept.
-6. Only the author edits or deletes a post or reply; only the owner changes a profile or squad.
+6. Only the author edits or deletes a post or reply, checked on the server; only the owner changes a profile or squad. Post deletion is approved MVP scope (E2).
 
 ## Concurrency and consistency
 

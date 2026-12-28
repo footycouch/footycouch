@@ -1,6 +1,6 @@
 # System Architecture
 
-Status: **draft for owner review** (issue #8, milestone v0.0.0 - Documentation). Inputs: #1 to #7, all unapproved drafts. It assumes the proposed stack in [technology stack](technology-stack.md) (Axum, PostgreSQL with SQLx, React with Vite). If #7 changes, the component boundaries here still hold.
+Status: **draft for owner review** (issue #8, milestone v0.0.0 - Documentation). Inputs: approved vision (#1, PR #14) and draft documents #2 to #7. It assumes the proposed stack in [technology stack](technology-stack.md) (Axum, PostgreSQL with SQLx, React with Vite). The rebuild is a greenfield frontend plus a Rust backend; the frontend choice is owned by #7. If #7 changes, the component boundaries here still hold.
 
 ## Shape: a modular monolith
 
@@ -18,11 +18,11 @@ flowchart LR
     Modules[Domain modules]
   end
   DB[(PostgreSQL)]
-  Files[(File storage<br/>local disk)]
+  Files[(File storage<br/>interface)]
   Provider[Football data<br/>provider adapter]
 
   Web -->|HTTPS + bearer token| API
-  Future -.->|same API, post-MVP| API
+  Future -.->|same player-facing API, post-MVP| API
   API --> Modules
   Worker --> Modules
   Modules --> DB
@@ -42,7 +42,7 @@ backend/
     game/                 squads, transfers, gameweeks, scoring, standings
     social/               follows, posts, replies, likes, feed
     football_data/        provider-neutral model, adapters, ingestion
-    storage/              file storage interface (local disk implementation)
+    storage/              file storage interface (local-development-compatible; product choice deferred)
     db/                   connection pool, migrations, transaction helper
 frontend/
   package.json            pnpm workspace
@@ -125,7 +125,8 @@ A database advisory lock per job and gameweek stops two workers running the same
 
 ## Cross-cutting concerns
 
-- **Security:** authentication and authorisation in one extractor and the domain functions; rate limiting middleware; size limits (NFR-20 to NFR-25).
+- **Security:** authentication and authorisation in one extractor and the domain functions; size limits; server-owned rules (NFR-20 to NFR-24). Rate limiting middleware is deferred until before public access (NFR-25).
+- **Internal work:** scheduled processing, maintenance and authorised administrative work run in worker or operational paths and need not use the player-facing endpoints.
 - **Observability:** structured JSON logs with request and job IDs; health and readiness endpoints (NFR-44, NFR-45).
 - **Configuration:** environment variables only (NFR-30).
 - **Testing:** each domain module is tested through its public functions against a real database; `http` is tested against the OpenAPI document (#11).
@@ -137,11 +138,11 @@ Extract a module into its own service only when there is evidence, such as:
 - it has a different availability requirement
 - a separate team owns it
 
-Until then, one process is simpler to run locally (#4), test and secure. Module boundaries above are what make a later extraction cheap.
+Until then, one process is simpler to run for local development (#4), test and secure. Module boundaries above are what make a later extraction cheap.
 
 ## Future clients and agents
 
-Native apps and post-MVP agents call the same `/api/v1`. Agents are accounts flagged as AI in `accounts` (FR-API-2). No module exposes an internal path for them.
+Native apps and post-MVP agents call the same shared versioned player-facing `/api/v1`. Agents are accounts flagged as AI in `accounts` (FR-API-2). No module exposes a privileged player path for them. Internal scheduled jobs, maintenance and admin work are exempt from those player-facing endpoints. "Public" in API wording does not imply public deployment.
 
 ## Open decisions
 

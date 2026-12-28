@@ -5,11 +5,11 @@
 
 ## Context
 
-The Rust backend is confirmed (#1). It must serve one public API for every client (#6), enforce every rule on the server, and run locally on one machine (#4). Logout must invalidate credentials (FR-ACC-4).
+The Rust backend is confirmed (#1). It must serve one shared versioned player-facing API for every client (#6), enforce every rule on the server, and support local development (#4). Logout must invalidate credentials (FR-ACC-4).
 
 ## Decision
 
-Use Axum on the Tokio runtime, with Tower middleware for timeouts, request IDs, tracing and rate limiting. Use opaque, random session tokens stored hashed in PostgreSQL and sent as a bearer token.
+Use Axum on the Tokio runtime, with Tower middleware for timeouts, request IDs and tracing. Rate limiting middleware is deferred until before public access (NFR-25). Use opaque, random session tokens stored hashed in PostgreSQL and sent as a bearer token.
 
 ## Consequences
 

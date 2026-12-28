@@ -5,7 +5,7 @@
 
 ## Context
 
-FootyCouch has a small team, runs locally until the MVP is complete (#1, #4), and has strong consistency needs across squads, transfers and scoring. #8 asks for a modular monolith and to avoid premature microservices.
+FootyCouch has a small team, supports local development (#1, #4), and has strong consistency needs across squads, transfers and scoring. Hosting is deferred, and there is no public MVP deployment. #8 asks for a modular monolith and to avoid premature microservices.
 
 ## Decision
 

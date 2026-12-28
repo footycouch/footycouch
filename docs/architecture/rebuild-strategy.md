@@ -1,34 +1,54 @@
 # Rebuild Strategy
 
-Status: **draft for owner review** (issue #2). Inputs: [product vision](../product/vision.md) (#1), [legacy audit](../research/legacy-audit.md), [legacy feature inventory](../product/legacy-feature-inventory.md), [football data sources](../research/football-data-sources.md) (#5).
+Status: **draft for owner review** (issue #2). Inputs: approved [product vision](../product/vision.md) (#1, PR #14), [legacy audit](../research/legacy-audit.md), [legacy feature inventory](../product/legacy-feature-inventory.md), [football data sources](../research/football-data-sources.md) (#5). This strategy itself remains a draft until its own pull-request review records approval.
 
 ## Approach
 
-Rebuild from **behaviour, not code**. The feature inventory is the parity checklist. The legacy code is evidence of what users could do, not a specification of how it should work. Confirmed constraints from #1: greenfield Rust backend, no legacy code or assets, no data migration, no legacy API or schema compatibility.
+Rebuild from **behaviour, not code**. The feature inventory is the parity checklist. The legacy code is evidence of what users could do, not a specification of how it should work. Confirmed constraints from the approved vision: greenfield rebuild of both the frontend and the Rust backend (frontend technology choice owned by #7), no legacy code or assets, no data migration, no legacy API or schema compatibility. Local development is supported; Codex-assisted cloud execution is allowed; hosting and storage choices are deferred; the MVP has no public deployment.
 
 ## Principles
 
-1. **The server owns every rule.** Budget, club limit, formation, transfers, deadlines and scoring are enforced and computed on the server. Clients only display and request. This fixes S5 and lets any client, including future agents, play by the same rules.
+1. **The server owns every rule.** Budget, club limit, formation, transfers, deadlines and scoring are enforced and computed on the server. Clients only display and request. This fixes S5 and lets any client, including future agents, play by the same rules. Formations should come from one server-owned rule covering the eight legal shapes in E1.
 2. **Identity comes from authentication.** The acting user is taken from the session or token, never from the URL or body (S1). Responses never include credentials (S3).
-3. **One public, versioned API** for the web app and any later client (#6, #10). No privileged paths.
+3. **One shared versioned player-facing API** with the same rules and permissions for every client, including future AI participants (#6, #10). Those participants get no privileged shortcuts. Internal scheduled processing, maintenance and authorised administrative work need not use the player-facing endpoints. "Public" here does not imply public deployment in the MVP.
 4. **Our own data model.** Accounts, squads, gameweeks, scores and standings are FootyCouch records. Football data enters through a provider adapter (#5), so the provider can change.
 5. **History is append-only.** Gameweek squads and scores are snapshots. Corrections create new versions (D2, D3).
 6. **Gameweeks come from data**, with time zones, never hard-coded (D1).
-7. **Tested where it matters.** Rules and scoring get unit tests against real code, and persistence gets integration tests against a real database (#11). Legacy mocks hid D7.
+7. **Tested where it matters.** Rules and scoring get unit tests against real code, and persistence gets integration tests against a real database (#11). Legacy mocks hid D7. #11 should also include security regression tests in ordinary unit and integration tests: unauthorised and cross-account writes, rejected client-supplied balances and points, no credentials in responses, and safe input and database handling. Public-facing hardening and independent penetration tests are deferred until public deployment is contemplated.
+
+## Baseline MVP security
+
+These belong in the MVP and are implemented alongside the relevant features, not as a separate subsystem for every legacy gap:
+
+- authentication and authorisation
+- secure password hashing
+- secure session or token handling
+- never exposing passwords, hashes or tokens in inappropriate responses or logs
+- keeping secrets out of version control
+- parameterised SQL
+- input and upload limits
+- server-owned game rules
+
+Rate limiting, advanced abuse detection and dedicated moderation are deferred and revisited before public access. Baseline authentication, authorisation, security and privacy still apply in the MVP.
 
 ## Mapping legacy problems to rebuild decisions
 
 | Legacy problem | Rebuild decision | Owner document |
 | --- | --- | --- |
 | No auth, username token (S1, S2) | Session or token auth, shared by all clients | #4, #6, #10 |
-| Client-trusted balance and points (S5) | Server-side squad and transfer service | #3, #9 |
-| String-built SQL (S4) | Parameterised queries only; no dynamic identifiers | #12 |
+| Credential leakage in responses (S3) | Never return passwords, hashes or tokens; cover with security regression tests | #4, #6, #10, #11 |
+| Client-trusted balance and points (S5) | Server-side squad and transfer service; reject client-supplied balances and points | #3, #9, #11 |
+| String-built SQL (S4) | Parameterised queries only; no dynamic identifiers | #9, #12 |
+| Oversized bodies and unchecked uploads (S6) | Input and upload size, type and security limits | #4, #6, #11 |
+| Browser-only password policy (S7) | Server-side password validation and hashing | #3, #4 |
+| No rate limiting, account lockout, content limits or moderation (S8) | Content and upload limits in the MVP; rate limiting, advanced abuse detection and dedicated moderation deferred until before public access | #3, #4 |
+| Sparse logging and no audit trail (S9) | Structured logs without credentials; audit detail as needed for the relevant features, not a dedicated MVP subsystem for every gap | #4, #12 |
 | Year-less deadlines, wrong-row scoring (D1, D2) | Gameweek records from the data provider; scoring by snapshot ID | #5, #9 |
 | Copied FPL `event_points` | Our own versioned scoring rules from raw statistics | #3, #5 |
 | Incomplete schema (D14) | Schema defined in migrations, reviewed in #9 | #9 |
-| Mock-only tests, no CI | Test pyramid and CI gates | #11, #12 |
+| Mock-only tests, no CI | Test pyramid and CI gates, including security regression tests | #11, #12 |
 | Hard-coded backend URL (D12) | Configuration per environment | #8 |
-| Cloudinary dependency | Local image storage until public deployment | #4, #7 |
+| Cloudinary dependency | Storage that works for local development; actual storage choice deferred. Cloudinary is a legacy dependency, not a reason to require local-only storage. | #4, #7 |
 
 ## Order of work
 
@@ -44,5 +64,5 @@ Implementation then starts with the rule-bearing core (accounts, squads, transfe
 ## Uncertainties
 
 - Data licensing may change the scoring scope (#5).
-- The exceptions E1-E5 in the feature inventory need owner decisions.
+- The exceptions E1–E5 in the feature inventory are recorded as owner-approved decisions from the PR #16 review. This document and the inventory remain drafts until their own approval is recorded.
 - Transfer limits and costs, captaincy and automatic substitutions weren't in the legacy app. Adding them would go beyond parity, so they are #3 decisions.

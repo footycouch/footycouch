@@ -37,11 +37,11 @@ The exact statistics columns depend on the licensed source (#5) and the approved
 
 | Table | Columns | Constraints and indexes |
 | --- | --- | --- |
-| `squads` | `id`, `account_id`, `formation`, `version` | unique `account_id`; FK on delete cascade; check `formation` in allowed list |
+| `squads` | `id`, `account_id`, `formation`, `version` | unique `account_id`; FK on delete cascade; check `formation` in `3-4-3`, `3-5-2`, `4-3-3`, `4-4-2`, `4-5-1`, `5-2-3`, `5-3-2`, `5-4-1` |
 | `squad_players` | `squad_id`, `player_id`, `purchase_price`, `is_starter`, `bench_order` | PK `(squad_id, player_id)`; FK `squad_id` on delete cascade |
 | `transfer_batches` | `id`, `account_id`, `idempotency_key`, `created_at` | unique `(account_id, idempotency_key)` |
 | `transfers` | `id`, `batch_id`, `player_out_id`, `player_in_id`, `price_out`, `price_in` | FK `batch_id`; index `(batch_id)` |
-| `gameweek_entries` | `id`, `account_id`, `gameweek_id`, `formation`, `snapshot_at` | unique `(account_id, gameweek_id)` |
+| `gameweek_entries` | `id`, `account_id`, `gameweek_id`, `formation`, `snapshot_at` | unique `(account_id, gameweek_id)`; same formation check as `squads` |
 | `entry_players` | `entry_id`, `player_id`, `is_starter`, `bench_order` | PK `(entry_id, player_id)` |
 | `entry_scores` | `id`, `entry_id`, `version`, `points`, `status` (`provisional`/`final`), `rule_set_version`, `reason`, `is_current` | unique `(entry_id, version)`; partial unique index `(entry_id) WHERE is_current` |
 | `standings` | `scoring_run_id`, `account_id`, `total_points`, `rank` | PK `(scoring_run_id, account_id)`; index `(scoring_run_id, rank)` |
