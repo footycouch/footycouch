@@ -7,7 +7,7 @@ Every numeric target below is a **proposal for approval**, with its rationale. "
 ## Operating constraints (from the approved vision)
 
 - Local development is supported. Codex-assisted development, including Codex cloud execution and usage, is allowed.
-- There is no ban on paid cloud services, and zero AI spend is not mandatory. The MVP product itself still has no LLM dependency or AI participants.
+- Paid cloud services and Codex-assisted cloud execution are allowed. The MVP product itself still has no LLM dependency or AI participants.
 - No public MVP deployment. Hosting and execution strategy are deferred.
 - Nothing here selects a hosting provider or a storage product. Future deployability is preserved (NFR-30 to NFR-32). Storage must work for local development; the actual storage choice is deferred (#7).
 
