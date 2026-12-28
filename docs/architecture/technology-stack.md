@@ -1,6 +1,6 @@
 # Technology Stack
 
-Status: **draft for owner review** (issue #7, milestone v0.0.0 - Documentation). Inputs: #1 to #6. **Confirmed:** a Rust backend (#1). Everything else here is a **proposal**; nothing is installed or adopted until the owner approves it. Exact versions are pinned when v0.1.0 sets up the repository.
+Status: **draft for owner review** (issue #7, milestone v0.0.0 - Documentation). Inputs: approved vision (#1, PR #14) and draft documents #2 to #6. **Confirmed:** a greenfield frontend and a Rust backend; the frontend technology choice is owned here (#7). Everything except the Rust backend is a **proposal**; nothing is installed or adopted until the owner approves it. Exact versions are pinned when v0.1.0 sets up the repository. Local development is supported. Hosting and storage product choices are deferred.
 
 ## Criteria
 
@@ -8,9 +8,9 @@ Each choice is judged on:
 - maintainability for a small team
 - correctness and security
 - ecosystem maturity
-- licence (permissive, no paid tier needed)
-- cost (zero for the MVP, NFR constraints)
-- local hardware footprint (one developer machine, #4)
+- licence (permissive preferred)
+- cost (keep the MVP inexpensive; paid cloud services are allowed, and hosting is deferred)
+- local development footprint (the stack must run for local development, #4)
 - suitability for AI-assisted development (well-known, well-documented, strongly typed, so generated code is easy to check)
 
 ## Recommendation summary
@@ -32,7 +32,7 @@ Each choice is judged on:
 
 | Candidate | For | Against |
 | --- | --- | --- |
-| **Axum** | Built on Tokio, Tower and Hyper, which are the core of the Rust async ecosystem; Tower middleware (timeouts, rate limits, tracing) is reusable; small API surface, so code reads predictably; MIT licence | Fewer built-in batteries than some frameworks; you assemble pieces |
+| **Axum** | Built on Tokio, Tower and Hyper, which are the core of the Rust async ecosystem; Tower middleware (timeouts, tracing) is reusable; small API surface, so code reads predictably; MIT licence | Fewer built-in batteries than some frameworks; you assemble pieces |
 | Actix Web | Mature and fast; MIT or Apache-2.0 | Its own actor-influenced runtime conventions; middleware is less shared with the wider Tower ecosystem |
 | Rocket | Ergonomic | Smaller maintainer base and slower release history than the two above |
 
@@ -52,7 +52,7 @@ Recommendation: Axum. Performance differences between Axum and Actix are irrelev
 
 | Candidate | For | Against |
 | --- | --- | --- |
-| **React + TypeScript + Vite (SPA)** | The largest ecosystem and the most familiar to contributors and AI tools; Vite is a fast, simple build; the SPA talks only to the public API, which keeps the "one API for every client" principle honest (#6) | No server-side rendering; fine for a logged-in app |
+| **React + TypeScript + Vite (SPA)** | The largest ecosystem and the most familiar to contributors and AI tools; Vite is a fast, simple build; the SPA talks only to the shared versioned player-facing API, which keeps the one-API-for-every-client principle honest (#6) | No server-side rendering; fine for a logged-in app |
 | Next.js | Server rendering and routing built in | Adds a Node server and its own backend layer next to the Rust API, which is the duplication #6 avoids; heavier locally |
 | SvelteKit, Leptos (Rust) | Smaller bundles; Leptos keeps one language | Smaller ecosystems; Leptos is younger and narrows the contributor pool |
 
@@ -63,12 +63,14 @@ A TypeScript client is generated from the OpenAPI document, so the frontend can'
 - One command starts the environment (NFR-42): PostgreSQL in Compose, then the backend and the Vite dev server. A task runner is optional; `just` is proposed only if the scripts outgrow Cargo and pnpm scripts.
 - Docker Desktop's licence requires a paid subscription for larger organisations; FootyCouch is not affected today, and Podman or Docker Engine are free alternatives.
 - Tool versions pinned with `rust-toolchain.toml` and `packageManager` in `package.json`.
+- Image storage must work for local development. The actual storage product is deferred; local disk is a possible implementation behind the storage interface, not a mandated MVP constraint.
 
 ## Rejected for the MVP
 
 - Microservices, message brokers, Redis or a search engine: no MVP requirement needs them (#4); revisit with evidence.
-- Any LLM or AI service (#1).
-- Paid hosted databases or authentication services (#1).
+- Any LLM or AI service in the product (#1).
+- Choosing a hosting provider now. Hosting is deferred; paid cloud services are allowed for development.
+- MVP rate-limit middleware. Rate limiting is deferred until before public access (NFR-25).
 
 ## Open decisions
 
