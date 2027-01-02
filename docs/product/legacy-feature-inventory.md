@@ -16,7 +16,7 @@ Per the approved vision, every legacy feature is minimum MVP scope. Dispositions
 | F3 | Edit bio | Free text | `router.js:62-63` | Retain | Length limit |
 | F4 | Profile and background picture | Uploaded to Cloudinary | `controller.js:170-246` | Redesign | Storage must work for local development; the actual storage choice is deferred (#4, #7). Size, type and security limits (S6). Cloudinary is a legacy dependency, not a reason to require local-only storage. |
 | F5 | Favourite club | Stored club ID | `router.js:57` | Retain | References internal club records (#5) |
-| F6 | View own and other profiles | Profile, ranking, points, line-up, followers | `Profile.js`, `User.js` | Retain | Never expose credentials (S3) |
+| F6 | View own and other profiles | Profile, ranking, points, line-up, followers | `Profile.js`, `User.js` | Retain | Never return passwords or hashes; do not disclose session credentials outside the authentication flow (S3) |
 | F7 | Build initial squad | 15 players, 100.0m, max 3 per club | `Transfer.js:52-75` | Redesign | Rules enforced on the server (S5) |
 | F8 | Choose formation and line-up | 7 formations, starters and bench | `TeamManagement.js` | Redesign | Replace invalid `5-3-3` with `5-3-2` and add `5-2-3` (D6, see E1). Exhaustive legal set: `3-4-3`, `3-5-2`, `4-3-3`, `4-4-2`, `4-5-1`, `5-2-3`, `5-3-2`, `5-4-1`. Prefer one server-owned formation rule over duplicated lists. Keep the chosen formation after transfers (D5). |
 | F9 | Transfers | Unlimited, free, any time | `Transfer.js:76-88`, `controller.js:642-668` | Redesign | Server-calculated balance; atomic (D9, S4, S5). Limits and costs are a #3 decision |

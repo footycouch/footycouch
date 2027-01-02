@@ -89,7 +89,7 @@ Player and club IDs are FPL IDs, stored with no foreign key or local copy.
 
 ## Integrations
 
-- **FPL `bootstrap-static`**: called on every football-data request and by the scoring job, with no cache, timeout, retry or error handler. A failed fetch leaves the HTTP request hanging (`controller.js:358-446`). Licensing is covered in [football data sources](football-data-sources.md).
+- **FPL `bootstrap-static`**: called on every football-data request and by the scoring job, with no cache, timeout, retry or error handler. A failed fetch leaves the HTTP request hanging (`controller.js:358-446`). Licensing is covered in football data sources (#5, [PR #15](https://github.com/footycouch/footycouch/pull/15)).
 - **Premier League images**: hot-linked club badges and shirts (`components/Profile.js`, `components/TeamManagement.js`). These are trade marks and are not reusable.
 - **Cloudinary**: user images. This is a legacy dependency. The rebuild's storage must work for local development; the actual storage choice is deferred (#4, #7). Cloudinary is not a reason to require local-only storage.
 
